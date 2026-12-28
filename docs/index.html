@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Phone Time-Study &amp; Line-Balancer · Open MSME</title>
+<meta name="description" content="Free offline phone app for supervisors of small assembly lines: time each work element with a lap stopwatch, then see takt time against demand, the bottleneck station and a line-balance chart, with every figure shown with the numbers it came from.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Phone Time-Study &amp; Line-Balancer">
+<meta property="og:description" content="Time the elements of each station across cycles, compare station times with takt, find the bottleneck and the balance efficiency. Offline, on one phone.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<script src="assets/theme-init.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <span class="dot"></span>
+      <b>Open MSME</b>
+      <span class="tag">time study</span>
+    </a>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" data-themer type="button">Theme</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Manufacturing · India + Philippines</div>
+      <h1>Phone Time-Study &amp; Line-Balancer</h1>
+      <p class="lede">A time study done on paper with a stopwatch usually stops at the paper: nobody works out the takt time, the bottleneck or the balance, so the line never improves. This app takes the readings on the phone and does the arithmetic the moment the last element is timed.</p>
+      <div class="who">
+        <span class="pill">Supervisors and IE staff balancing manual and assembly lines</span>
+        <span class="pill reg">On-device only</span>
+        <span class="pill reg">No account</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="card">
+      <div class="prose">
+        <h2>What it does</h2>
+        <p><strong>Time study.</strong> A study is one line: its stations in the order the product moves, and the work elements at each station (&ldquo;fit gasket&rdquo;, &ldquo;drive 4 screws&rdquo;). At the station you press <em>Start</em> as the first element begins, then one big button each time an element ends. The watch never resets, so each tap is one element&rsquo;s time, and after the last element the next cycle begins. <em>Undo</em> gives back a mistimed tap, and <em>Skip</em> passes over an element not done in this cycle. Each lap is saved the moment it is tapped. Readings taken on a paper form can be typed in instead, in seconds (<code>12.4</code>) or minutes and seconds (<code>1:05.3</code>).</p>
+        <p><strong>Averages you can check.</strong> Every reading stays on the screen. A reading far from the element&rsquo;s median is <strong>flagged</strong> for a second look, but it still counts until you exclude it and say why (&ldquo;dropped the part&rdquo;). An excluded reading stays on record, struck through. For each element the app works out how many readings its spread needs for &plusmn;5% at 95% confidence, and asks for more when there are too few. It never counts a missing element as zero seconds: until every element of every station has a time, there is no balance at all.</p>
+        <p><strong>Line balance.</strong> From the period, its planned stops and the demand in that same period, it works out <strong>takt time</strong>. It then finds the <strong>bottleneck station</strong> (longest time per unit per operator), lists every station over takt, and gives the <strong>balance efficiency</strong>, the balance delay, the units the bottleneck allows in the period, and the fewest operators the work needs. A <strong>line-balance chart</strong> draws each station&rsquo;s time as a bar with takt as a line across them. Each figure is shown next to the sum it came from.</p>
+
+        <h2>Who it&rsquo;s for</h2>
+        <p>Supervisors, line leaders and industrial-engineering staff in small factories in India and the Philippines who run manual or assembly lines and want to cut cycle time or re-balance work between stations, without a laptop or a paid time-study system.</p>
+
+        <h2>The rules it uses</h2>
+        <ul>
+          <li><strong>Element time per unit</strong> = average of the readings that count &divide; units per occurrence (an element done once every 20 units adds a twentieth of its time).</li>
+          <li><strong>Station time</strong> = sum of its element times. With operators working the same job in parallel, time per unit = station time &divide; operators.</li>
+          <li><strong>Takt time</strong> = (period &minus; planned stops) &divide; units demanded in that period.</li>
+          <li><strong>Balance efficiency</strong> = total work &divide; (operators &times; bottleneck time). <strong>Balance delay</strong> = 100% &minus; efficiency.</li>
+          <li><strong>Fewest operators</strong> = total work &divide; takt, rounded up.</li>
+          <li><strong>Readings needed</strong> for &plusmn;5% at 95% confidence: N = (40 &times; &radic;(n&middot;&Sigma;x&sup2; &minus; (&Sigma;x)&sup2;) &divide; &Sigma;x)&sup2;. The app also asks for at least 5 readings of every element, its own floor.</li>
+        </ul>
+        <p>These are standard work-study and line-balancing definitions, not law; the sources are listed in the README. Times are kept in whole milliseconds, element averages are rounded half up to the millisecond, and every verdict (over or within takt, which station is the bottleneck) is decided on the exact figures, not on the rounded ones shown. Efficiency is rounded down, so a line short of perfect balance never shows 100.0%.</p>
+
+        <h2>A worked example (made up)</h2>
+        <p>Every name and number here is invented to show the arithmetic. It is the case the app was checked against by hand, both in its tests and in a browser.</p>
+        <p><strong>Demand.</strong> One shift of 480 min with 30 min of planned stops; 600 pumps needed. Takt = (480 &minus; 30) &times; 60 s &divide; 600 = 27,000 s &divide; 600 = <strong>45.00 s</strong>.</p>
+        <p><strong>Readings</strong>, in seconds:</p>
+        <ul>
+          <li><em>Kit parts</em>: pick housing 12.4, 12.8, 12.1, 12.6, 12.6 (average 12.50); fit gasket 18.0, 18.4, 17.6, 18.2, 17.8 (18.00). Station: <strong>30.50 s</strong>.</li>
+          <li><em>Screw cover</em>: drive 4 screws 30.2, 29.8, 30.5, 29.5, 30.0 (30.00); fetch a box of screws, once every 20 units, 40.0 and 44.0 (42.00 &divide; 20 = 2.10). Station: <strong>32.10 s</strong>.</li>
+          <li><em>Leak test</em>: 52.0, 51.0, 53.5, 52.5, 51.0. Station: <strong>52.00 s</strong>.</li>
+          <li><em>Pack</em>: bag and label 20.5, 21.0, 19.5, 20.0, 64.0. The 64.0 is flagged: the median is 20.5 and 64.0 is far more than 30% from it. With it, the station reads 29.00 s. The supervisor saw the label fall and excludes it, so the station is (20.5 + 21.0 + 19.5 + 20.0) &divide; 4 = <strong>20.25 s</strong>.</li>
+        </ul>
+        <p><strong>With one leak tester.</strong> Total work = 30.50 + 32.10 + 52.00 + 20.25 = 134.85 s on 4 operators. The bottleneck is the leak test at 52.00 s, <strong>over takt by 7.00 s</strong>. Balance efficiency = 134.85 &divide; (4 &times; 52.00) = 64.83%, shown as <strong>64.8%</strong>, and the delay is 35.2%. The bottleneck allows 27,000 &divide; 52.00 = 519.2, so <strong>519 units</strong> against the 600 needed. The work needs at least 134.85 &divide; 45.00 = 2.997, so 3 operators.</p>
+        <p><strong>With a second leak tester</strong> (2 operators at that station): leak test = 52.00 &divide; 2 = 26.00 s per unit. The bottleneck moves to screw cover at 32.10 s, <strong>12.90 s inside takt</strong>. Efficiency = 134.85 &divide; (5 &times; 32.10) = <strong>84.0%</strong>, and the bottleneck allows 27,000 &divide; 32.10 = 841 units.</p>
+        <p>The app also asks for more readings: fetch a box of screws has 2 (the formula asks for 4, and the app&rsquo;s floor is 5), and bag and label has 4 once the dropped label is out.</p>
+
+        <h2>Build &amp; run</h2>
+        <p>Flutter 3.44 or newer. Connect a phone or start an emulator, then:</p>
+<pre tabindex="0"><code>git clone https://github.com/sreenivas-sadhu-prabhakara/phone-time-study-line-balancer.git
+cd phone-time-study-line-balancer
+flutter create --platforms=android,ios .   # generates the platform folders
+flutter pub get
+flutter run
+
+flutter test      # the timing, averaging, takt and balance rules
+flutter analyze</code></pre>
+
+        <h2>Related tools</h2>
+        <p>For losses when a machine stops, see the <a href="https://sreenivas-sadhu-prabhakara.github.io/tap-log-downtime-oee-tracker/">Tap-to-Log Downtime &amp; OEE Tracker</a>. For process spread on a measured dimension, see the <a href="https://sreenivas-sadhu-prabhakara.github.io/spc-control-chart-cp-cpk-calculator/">SPC Control Chart &amp; Cp/Cpk Calculator</a>. To cost a machine hour, see the <a href="https://sreenivas-sadhu-prabhakara.github.io/machine-hour-rate-shop-overhead-costing/">Machine Hour-Rate &amp; Shop-Overhead Costing Calculator</a>.</p>
+      </div>
+
+      <div class="note">
+        <p><strong>What this app does not do.</strong> Its times are <strong>observed times</strong>. It applies no performance rating and no allowance for rest, personal needs or delays, so they are not standard times. Do not use them to set piece rates, wages or targets for a person. A station that sits just inside takt on observed time may not keep up over a whole shift.</p>
+        <p>It does not move elements between stations for you, and it does not know which elements must be done before others. It suggests the fewest operators the work could need, not a new layout.</p>
+        <p>No law, standard or prescribed form is built in. The flag threshold for wild readings (30% from the median by default) and the 5-reading floor are this app&rsquo;s own choices, and you can change the threshold.</p>
+        <p>Everything stays in the app&rsquo;s storage on one phone. There is no account, server, sync or backup, and the app makes no network calls. Anyone who can unlock the phone can open the studies.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
