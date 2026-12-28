@@ -32,6 +32,14 @@ void main() {
       expect(parseReading('1:05,3').error, contains('comma'));
     });
 
+    test('a comma after the colon never drops the minutes', () {
+      // Was read as 0.5 s and 0 s: the minutes were thrown away.
+      for (final s in ['5:0,000.5', '5:00,000', '1:1,000']) {
+        expect(parseReading(s).value, isNull, reason: s);
+        expect(parseReading(s).error, contains('"$s"'), reason: s);
+      }
+    });
+
     test('zero, negative, too many decimals and over an hour are refused', () {
       expect(parseReading('0').error, contains('not a time'));
       expect(parseReading('0.000').error, contains('not a time'));

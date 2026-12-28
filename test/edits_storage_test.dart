@@ -19,6 +19,15 @@ class _RefusingRepo extends Repository {
   Future<bool> save(AppData d) async => false;
 }
 
+class _SlowRepo extends Repository {
+  _SlowRepo(super.prefs);
+  @override
+  Future<bool> save(AppData d) async {
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    return super.save(d);
+  }
+}
+
 void main() {
   group('one thing typed two ways', () {
     test('a look-alike station name is refused and names the existing one', () {
@@ -105,7 +114,13 @@ void main() {
         '{"format":"other","flagPercent":30,"studies":[]}',
         good.replaceFirst('"ms":12400', '"ms":0'),
         good.replaceFirst('"operators":1', '"operators":"1"'),
+        // An unknown reading source threw ArgumentError and crashed the app at start.
+        good.replaceFirst('"source":"typed"', '"source":"radio"'),
+        // A negative demand loaded and gave a negative takt.
+        good.replaceFirst('"units":600', '"units":-600'),
+        good.replaceFirst('"breaksMs":1800000', '"breaksMs":-1800000'),
       ]) {
+        expect(raw == good, isFalse, reason: 'the fixture must contain the text being damaged');
         SharedPreferences.setMockInitialValues({Repository.key: raw});
         final repo = Repository(await SharedPreferences.getInstance());
         expect(repo.load(), isA<LoadedDamaged>(), reason: raw.length > 60 ? raw.substring(0, 60) : raw);
@@ -138,6 +153,20 @@ void main() {
     final msg = await store.apply((d) => addStudy(d, id: 'x', name: 'X', now: now));
     expect(msg, contains('not made'));
     expect(store.data.studies, isEmpty);
+  });
+
+  test('two changes made while a save is still on its way are both kept', () async {
+    // Two quick stopwatch laps: the second used to start from the data
+    // before the first, so the first lap vanished from memory and the phone.
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final store = Store(_SlowRepo(prefs));
+    await Future.wait([
+      store.apply((d) => addStudy(d, id: 'a', name: 'Line A', now: now)),
+      store.apply((d) => addStudy(d, id: 'b', name: 'Line B', now: now)),
+    ]);
+    expect(store.data.studies.map((s) => s.name), unorderedEquals(['Line A', 'Line B']));
+    expect(Store(Repository(prefs)).data.studies.map((s) => s.name), unorderedEquals(['Line A', 'Line B']));
   });
 
   test('a saved change is there after a restart', () async {

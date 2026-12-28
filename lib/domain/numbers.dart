@@ -89,7 +89,8 @@ Parsed parseReading(String input) {
     if (p.length != 2 || !_digits.hasMatch(p[0])) {
       return Parsed.bad('Cannot read "$input". Write seconds (65.3) or minutes:seconds (1:05.3).');
     }
-    if (p[1].contains(',')) return parseFixed(p[1], 3, max: 59999);
+    // Never hand the seconds part on alone: that dropped the minutes ("5:0,000.5" read as 0.5 s).
+    if (p[1].contains(',')) return Parsed.bad('Cannot read the comma in "$input". Write it like 1:05.3.');
     final sec = p[1].split('.');
     if (sec[0].length != 2) {
       return Parsed.bad('Cannot read "$input". After the colon write two digits of seconds, like 1:05.3.');

@@ -34,7 +34,19 @@ class Store extends ChangeNotifier {
 
   /// Applies one change. Returns the message the user must see (a refusal or
   /// a failed save), or null.
-  Future<String?> apply(Outcome Function(AppData) change) async {
+  ///
+  /// Changes run one after another: two laps tapped while a save is still
+  /// on its way would otherwise both start from the old data, and the second
+  /// save would silently drop the first lap.
+  Future<String?> apply(Outcome Function(AppData) change) {
+    final run = _queue.then((_) => _applyNow(change));
+    _queue = run.then<void>((_) {}, onError: (Object _) {});
+    return run;
+  }
+
+  Future<void> _queue = Future<void>.value();
+
+  Future<String?> _applyNow(Outcome Function(AppData) change) async {
     if (damagedRaw != null) {
       return 'The saved studies could not be read; nothing can be changed until that is dealt with.';
     }

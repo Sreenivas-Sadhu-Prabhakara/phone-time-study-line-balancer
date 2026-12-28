@@ -60,7 +60,7 @@ class Reading {
       id: _str(m, 'id'),
       ms: ms,
       at: DateTime.parse(_str(m, 'at')),
-      source: ReadingSource.values.byName(_str(m, 'source')),
+      source: _source(_str(m, 'source')),
       excluded: _bool(m, 'excluded'),
       reason: _str(m, 'reason'),
     );
@@ -176,12 +176,17 @@ class Demand {
 
   static Demand fromJson(Object? j) {
     final m = _map(j, 'demand');
-    return Demand(
+    final d = Demand(
       periodLabel: _str(m, 'periodLabel'),
       periodMs: m['periodMs'] as int?,
       breaksMs: _int(m, 'breaksMs'),
       units: m['units'] as int?,
     );
+    // The same limits the Demand screen enforces: a negative figure would give a negative takt.
+    if ((d.periodMs ?? 1) < 1 || d.breaksMs < 0 || (d.units ?? 1) < 1) {
+      throw const FormatException('The demand figures are out of range.');
+    }
+    return d;
   }
 }
 
@@ -302,6 +307,12 @@ int _int(Map<String, Object?> m, String k) {
   if (v is int) return v;
   throw FormatException('"$k" is missing or not a whole number.');
 }
+
+// byName throws ArgumentError, which the loader does not catch: the app crashed at start.
+ReadingSource _source(String s) => ReadingSource.values.firstWhere(
+  (v) => v.name == s,
+  orElse: () => throw FormatException('Unknown reading source "$s".'),
+);
 
 List<Object?> _list(Map<String, Object?> m, String k) {
   final v = m[k];
